@@ -10,3 +10,4 @@ opentelemetry-instrumentation-requests==0.48b0
 PyMySQL==1.1.1
 opentelemetry-instrumentation-pymysql==0.48b0
 setuptools==75.8.0
+setuptools==75.8.0
