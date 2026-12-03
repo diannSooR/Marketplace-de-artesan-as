@@ -1,0 +1,42 @@
+# Paso 4: escribe el tag nuevo en el repo GitOps y hace push. Argo CD verá ese commit
+# y desplegará solo (punto 5). Nadie usa kubectl para desplegar.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: artesanias-actualizar-gitops
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: repo-gitops
+      type: string
+      description: "Sin https://, ej. github.com/usuario/repo.git"
+    - name: tag
+      type: string
+  steps:
+    - name: actualizar-tag
+      image: docker.io/alpine/git:v2.40.1
+      env:
+        - name: GIT_USER
+          valueFrom: {secretKeyRef: {name: github-credenciales, key: username}}
+        - name: GIT_TOKEN
+          valueFrom: {secretKeyRef: {name: github-credenciales, key: token}}
+      script: |
+        #!/bin/sh
+        set -e
+        TAG="$(params.tag)"
+        git clone -q --depth=1 "https://${GIT_USER}:${GIT_TOKEN}@$(params.repo-gitops)" /tmp/gitops
+        cd /tmp/gitops
+        for f in tienda/frontend.yaml tienda/svc-*.yaml; do
+          sed -i -E "s#(image: .*/artesanias-[a-z-]+):[0-9a-f]+#\1:${TAG}#" "$f"
+          sed -i "/name: APP_VERSION/{n;s/value: \".*\"/value: \"${TAG}\"/}" "$f"
+        done
+        if git diff --quiet; then
+          echo "El repo GitOps ya tenía el tag ${TAG}; nada que hacer."
+          exit 0
+        fi
+        git diff --stat
+        git config user.name "Tekton CI"
+        git config user.email "tekton-ci@equipo6.local"
+        git commit -q -am "Despliega la versión ${TAG}"
+        git push -q origin HEAD:main
+        echo "Repo GitOps actualizado a ${TAG}"

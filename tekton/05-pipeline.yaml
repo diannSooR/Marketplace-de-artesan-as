@@ -1,0 +1,84 @@
+# clonar → pruebas → construir y publicar 4 imágenes (tag = SHA) → actualizar repo GitOps
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: artesanias-ci
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: repo-url
+      type: string
+      default: https://github.com/diannSooR/Marketplace-de-artesan-as.git
+    - name: revision
+      type: string
+      default: main
+    - name: repo-gitops
+      type: string
+      default: github.com/diannSooR/Marketplace-de-artesanias-gitops.git
+    - name: usuario-dockerhub
+      type: string
+      default: marilesb
+  workspaces:
+    - name: fuente
+  tasks:
+    - name: clonar
+      taskRef: {name: artesanias-clonar}
+      params:
+        - {name: url, value: $(params.repo-url)}
+        - {name: revision, value: $(params.revision)}
+      workspaces:
+        - {name: fuente, workspace: fuente}
+
+    - name: pruebas
+      runAfter: [clonar]
+      taskRef: {name: artesanias-pruebas}
+      workspaces:
+        - {name: fuente, workspace: fuente}
+
+    # Las 4 imágenes se construyen una tras otra para no saturar la RAM de los nodos.
+    - name: construir-frontend
+      runAfter: [pruebas]
+      taskRef: {name: artesanias-construir}
+      params:
+        - {name: servicio, value: frontend}
+        - {name: tag, value: $(tasks.clonar.results.sha-corto)}
+        - {name: usuario-dockerhub, value: $(params.usuario-dockerhub)}
+      workspaces:
+        - {name: fuente, workspace: fuente}
+
+    - name: construir-productos
+      runAfter: [construir-frontend]
+      taskRef: {name: artesanias-construir}
+      params:
+        - {name: servicio, value: svc-productos}
+        - {name: tag, value: $(tasks.clonar.results.sha-corto)}
+        - {name: usuario-dockerhub, value: $(params.usuario-dockerhub)}
+      workspaces:
+        - {name: fuente, workspace: fuente}
+
+    - name: construir-ordenes
+      runAfter: [construir-productos]
+      taskRef: {name: artesanias-construir}
+      params:
+        - {name: servicio, value: svc-ordenes}
+        - {name: tag, value: $(tasks.clonar.results.sha-corto)}
+        - {name: usuario-dockerhub, value: $(params.usuario-dockerhub)}
+      workspaces:
+        - {name: fuente, workspace: fuente}
+
+    - name: construir-vendedores
+      runAfter: [construir-ordenes]
+      taskRef: {name: artesanias-construir}
+      params:
+        - {name: servicio, value: svc-vendedores}
+        - {name: tag, value: $(tasks.clonar.results.sha-corto)}
+        - {name: usuario-dockerhub, value: $(params.usuario-dockerhub)}
+      workspaces:
+        - {name: fuente, workspace: fuente}
+
+    - name: actualizar-gitops
+      runAfter: [construir-vendedores]
+      taskRef: {name: artesanias-actualizar-gitops}
+      params:
+        - {name: repo-gitops, value: $(params.repo-gitops)}
+        - {name: tag, value: $(tasks.clonar.results.sha-corto)}

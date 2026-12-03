@@ -1,0 +1,38 @@
+# Paso 3: construye la imagen de UN servicio con Kaniko y la publica en Docker Hub
+# con tag = SHA del commit. El pipeline la usa 4 veces, una por servicio.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: artesanias-construir
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: servicio
+      type: string
+    - name: tag
+      type: string
+    - name: usuario-dockerhub
+      type: string
+  workspaces:
+    - name: fuente
+  steps:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.19.0
+      args:
+        - --dockerfile=$(workspaces.fuente.path)/$(params.servicio)/Containerfile
+        - --context=dir://$(workspaces.fuente.path)
+        - --destination=docker.io/$(params.usuario-dockerhub)/artesanias-$(params.servicio):$(params.tag)
+        - --verbosity=info
+      env:
+        - name: DOCKER_CONFIG
+          value: /kaniko/.docker
+      volumeMounts:
+        - name: dockerhub
+          mountPath: /kaniko/.docker
+  volumes:
+    - name: dockerhub
+      secret:
+        secretName: dockerhub-credenciales
+        items:
+          - key: .dockerconfigjson
+            path: config.json

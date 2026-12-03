@@ -1,0 +1,33 @@
+# Túnel smee.io: el clúster no es accesible desde internet, así que este pod se conecta
+# al canal de smee.io y reenvía cada webhook de GitHub al EventListener (el-artesanias).
+# El canal se guarda en el ConfigMap smee-config:
+#   kubectl create configmap smee-config -n tekton-pipelines --from-literal=url=https://smee.io/XXXX
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smee-artesanias
+  namespace: tekton-pipelines
+  labels:
+    app: smee-artesanias
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smee-artesanias
+  template:
+    metadata:
+      labels:
+        app: smee-artesanias
+    spec:
+      containers:
+        - name: smee
+          image: docker.io/library/node:22-alpine
+          command: ["sh", "-c"]
+          args:
+            - npx -y smee-client@2 --url "$SMEE_URL" --target http://el-artesanias.tekton-pipelines.svc.cluster.local:8080
+          env:
+            - name: SMEE_URL
+              valueFrom: {configMapKeyRef: {name: smee-config, key: url}}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 256Mi}

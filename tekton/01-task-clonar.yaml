@@ -1,0 +1,33 @@
+# Paso 1: clona el repo de la app en el commit exacto y devuelve el SHA corto (será el tag).
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: artesanias-clonar
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: url
+      type: string
+    - name: revision
+      type: string
+      description: Rama o SHA del commit
+  results:
+    - name: sha-corto
+      description: SHA corto del commit (tag de las imágenes)
+  workspaces:
+    - name: fuente
+  steps:
+    - name: clonar
+      image: docker.io/alpine/git:v2.40.1
+      workingDir: $(workspaces.fuente.path)
+      script: |
+        #!/bin/sh
+        set -e
+        git init -q .
+        git remote add origin "$(params.url)"
+        git fetch -q --depth=1 origin "$(params.revision)"
+        git checkout -q FETCH_HEAD
+        SHA=$(git rev-parse --short=7 HEAD)
+        printf "%s" "$SHA" > "$(results.sha-corto.path)"
+        echo "Commit: $(git log -1 --format='%h %s (%an)')"
+        echo "Tag de las imágenes: $SHA"

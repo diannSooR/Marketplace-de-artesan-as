@@ -1,0 +1,23 @@
+# Para probar el pipeline sin webhook:
+#   kubectl create -f tekton/pipelinerun-manual.yaml
+#   tkn pipelinerun logs --last -f -n tekton-pipelines
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: artesanias-ci-manual-
+  namespace: tekton-pipelines
+spec:
+  pipelineRef:
+    name: artesanias-ci
+  params:
+    - name: revision
+      value: main
+  workspaces:
+    - name: fuente
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          storageClassName: nfs-csi
+          resources:
+            requests:
+              storage: 1Gi

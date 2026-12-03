@@ -1,0 +1,71 @@
+# Webhook de GitHub (push a main) → EventListener → PipelineRun de artesanias-ci
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerBinding
+metadata:
+  name: artesanias-push
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: revision
+      value: $(body.after)            # SHA del commit que llegó en el push
+    - name: repo-url
+      value: $(body.repository.clone_url)
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: artesanias-ci
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: revision
+    - name: repo-url
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: artesanias-ci-
+        labels:
+          app.kubernetes.io/part-of: artesanias
+      spec:
+        pipelineRef:
+          name: artesanias-ci
+        params:
+          - name: revision
+            value: $(tt.params.revision)
+          - name: repo-url
+            value: $(tt.params.repo-url)
+        workspaces:
+          - name: fuente
+            volumeClaimTemplate:
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                storageClassName: nfs-csi
+                resources:
+                  requests:
+                    storage: 1Gi
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: artesanias
+  namespace: tekton-pipelines
+spec:
+  serviceAccountName: tekton-triggers-sa
+  triggers:
+    - name: push-a-main
+      interceptors:
+        # Solo eventos "push" de GitHub...
+        - ref: {name: github}
+          params:
+            - name: eventTypes
+              value: ["push"]
+        # ...y solo a la rama main.
+        - ref: {name: cel}
+          params:
+            - name: filter
+              value: "body.ref == 'refs/heads/main'"
+      bindings:
+        - ref: artesanias-push
+      template:
+        ref: artesanias-ci
