@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Últimos pedidos</h2>
+<table>
+  <tr><th>#</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Fecha</th></tr>
+  {% for o in ordenes %}
+  <tr><td><a href="{{ url_for('pedido', oid=o.id) }}">{{ o.id }}</a></td><td>{{ o.cliente }}</td>
+      <td>${{ '%.2f'|format(o.total) }}</td><td>{{ o.estado }}</td><td>{{ o.fecha }}</td></tr>
+  {% else %}
+  <tr><td colspan="5">Todavía no hay pedidos.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

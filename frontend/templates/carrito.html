@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Tu carrito</h2>
+{% if carrito %}
+<table>
+  <tr><th>Pieza</th><th>Artesano</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr>
+  {% for i in carrito %}
+  <tr><td>{{ i.nombre }}</td><td>{{ i.vendedor }}</td><td>{{ i.cantidad }}</td>
+      <td>${{ '%.2f'|format(i.precio) }}</td><td>${{ '%.2f'|format(i.precio * i.cantidad) }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="4">Total</th><th>${{ '%.2f'|format(total) }}</th></tr>
+</table>
+<form method="post" action="{{ url_for('vaciar') }}" style="margin-top:10px"><button class="secundario">Vaciar carrito</button></form>
+<h3>Datos para el pedido</h3>
+<form class="campos" method="post" action="{{ url_for('comprar') }}">
+  <label>Nombre</label><input name="cliente" required>
+  <label>Correo</label><input name="email" type="email" required>
+  <p><button>Confirmar compra</button></p>
+</form>
+{% else %}
+<p>Tu carrito está vacío. <a href="{{ url_for('catalogo') }}">Ir al catálogo</a></p>
+{% endif %}
+{% endblock %}

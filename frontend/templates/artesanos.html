@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Nuestros artesanos</h2>
+<div class="rejilla">
+{% for v in vendedores %}
+  <div class="tarjeta">
+    <h3>{{ v.nombre }}</h3>
+    <span class="muted">{{ v.especialidad }} · {{ v.comunidad }}, {{ v.estado }}</span>
+    <span>Piezas vendidas: <b>{{ v.piezas_vendidas|int }}</b></span>
+    <span class="muted">Últimas 24 h: {{ v.piezas_24h|int }}</span>
+    <a href="{{ url_for('catalogo', vendedor_id=v.id) }}">Ver sus piezas →</a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

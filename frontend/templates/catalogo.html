@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Catálogo de artesanías</h2>
+{% if request.args.get('vendedor_id') %}<p><a href="{{ url_for('catalogo') }}">← Ver todo el catálogo</a></p>{% endif %}
+<div class="rejilla">
+{% for p in productos %}
+  <div class="tarjeta">
+    <span class="muted">{{ p.categoria }}</span>
+    <h3>{{ p.nombre }}</h3>
+    <p>{{ p.descripcion }}</p>
+    <span class="muted">Hecho por <a href="{{ url_for('catalogo', vendedor_id=p.vendedor_id) }}">{{ p.vendedor }}</a> · {{ p.comunidad }}, {{ p.estado }}</span>
+    <span class="precio">${{ '%.2f'|format(p.precio) }}</span>
+    <span class="muted">{{ p.existencia }} disponibles</span>
+    {% if p.existencia > 0 %}
+    <form method="post" action="{{ url_for('agregar') }}">
+      <input type="hidden" name="producto_id" value="{{ p.id }}">
+      <button>Agregar al carrito</button>
+    </form>
+    {% else %}<span class="muted">Agotado</span>{% endif %}
+  </div>
+{% else %}
+  <p>Todavía no hay productos.</p>
+{% endfor %}
+</div>
+{% endblock %}

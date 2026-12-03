@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Alta de artesano</h2>
+<p>Registra tu taller para vender tus piezas en {{ tienda }}.</p>
+<form class="campos" method="post">
+  <label>Nombre completo</label><input name="nombre" value="{{ datos.nombre }}" required>
+  <label>Comunidad</label><input name="comunidad" value="{{ datos.comunidad }}" required>
+  <label>Estado</label><input name="estado" value="{{ datos.estado }}" required>
+  <label>Especialidad (barro, textil, madera…)</label><input name="especialidad" value="{{ datos.especialidad }}">
+  <label>Correo</label><input name="email" type="email" value="{{ datos.email }}" required>
+  <p><button>Registrarme</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ tienda }}</title>
+<style>
+  :root { --barro:#b5552b; --maiz:#f3e7d3; --tinta:#2b2118; --verde:#3f6b4a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:var(--maiz); color:var(--tinta); }
+  header { background:var(--tinta); color:var(--maiz); padding:14px 24px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:1.5rem; letter-spacing:.5px; }
+  header nav a { color:var(--maiz); margin-right:16px; text-decoration:none; font-family:system-ui, sans-serif; }
+  header nav a:hover { text-decoration:underline; }
+  .banner { background:var(--barro); color:#fff; text-align:center; padding:8px; font-family:system-ui, sans-serif; }
+  main { max-width:1100px; margin:24px auto; padding:0 16px; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
+  .tarjeta { background:#fff; border:1px solid #e0d2bb; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:6px; }
+  .tarjeta h3 { margin:0; }
+  .muted { color:#7a6a58; font-size:.9rem; font-family:system-ui, sans-serif; }
+  .precio { font-size:1.3rem; color:var(--barro); font-weight:bold; }
+  button, .boton { background:var(--verde); color:#fff; border:0; border-radius:6px; padding:8px 14px; cursor:pointer; font-size:1rem; text-decoration:none; display:inline-block; }
+  button.secundario { background:#8a7a66; }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  th, td { padding:8px; border-bottom:1px solid #e0d2bb; text-align:left; }
+  form.campos label { display:block; margin:10px 0 4px; font-family:system-ui, sans-serif; }
+  form.campos input { width:100%; max-width:420px; padding:8px; border:1px solid #c9b89f; border-radius:6px; }
+  .aviso { background:#fff6dc; border-left:4px solid var(--barro); padding:10px 14px; margin-bottom:16px; font-family:system-ui, sans-serif; }
+  footer { text-align:center; padding:24px; font-family:system-ui, sans-serif; color:#7a6a58; font-size:.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏺 {{ tienda }}</h1>
+  <nav>
+    <a href="{{ url_for('catalogo') }}">Catálogo</a>
+    <a href="{{ url_for('artesanos') }}">Artesanos</a>
+    <a href="{{ url_for('alta_artesano') }}">Soy artesano</a>
+    <a href="{{ url_for('pedidos') }}">Pedidos</a>
+    <a href="{{ url_for('ver_carrito') }}">🛒 Carrito ({{ en_carrito }})</a>
+  </nav>
+</header>
+{% if banner %}<div class="banner">{{ banner }}</div>{% endif %}
+<main>
+  {% for m in get_flashed_messages() %}<div class="aviso">{{ m }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer>{{ tienda }} · versión {{ version }}</footer>
+</body>
+</html>
