@@ -31,13 +31,13 @@
 </head>
 <body>
 <header>
-  <h1>🏺 {{ tienda }}</h1>
+  <h1>{{ tienda }}</h1>
   <nav>
     <a href="{{ url_for('catalogo') }}">Catálogo</a>
     <a href="{{ url_for('artesanos') }}">Artesanos</a>
     <a href="{{ url_for('alta_artesano') }}">Soy artesano</a>
     <a href="{{ url_for('pedidos') }}">Pedidos</a>
-    <a href="{{ url_for('ver_carrito') }}">🛒 Carrito ({{ en_carrito }})</a>
+    <a href="{{ url_for('ver_carrito') }}">Carrito ({{ en_carrito }})</a>
   </nav>
 </header>
 {% if banner %}<div class="banner">{{ banner }}</div>{% endif %}
